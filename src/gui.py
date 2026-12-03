@@ -4,22 +4,18 @@
 #
 # Run from the project folder:
 #   python src/gui.py
-
 import tkinter as tk
 from tkinter import ttk, messagebox
 from urllib.parse import urlparse
 
 from phishing_predictor import PhishingPredictor, LogisticPredictor
 
-
 # Words that often show up in phishing links.
 # Only used to show info to the user, NOT used by the model.
 KEYWORDS = ["login", "signin", "verify", "account", "update", "secure",
             "bank", "password", "confirm", "billing", "suspend"]
 
-
 class PhishingGUI:
-
     def __init__(self, root):
         self.root = root
         self.root.title("ML - Phishing Website Detector")
@@ -53,13 +49,13 @@ class PhishingGUI:
         frame = ttk.Frame(self.root, padding=12)
         frame.pack(fill="both", expand=True)
 
-        # ---------- title ----------
+        # title
         ttk.Label(frame, text="Phishing Website Detector",
                   font=("TkDefaultFont", 16, "bold")).pack(anchor="w")
         ttk.Label(frame, text=" ML Using URL Features").pack(anchor="w")
         ttk.Separator(frame).pack(fill="x", pady=8)
 
-        # ---------- url input ----------
+        # url input
         input_row = ttk.Frame(frame)
         input_row.pack(fill="x")
 
@@ -72,7 +68,7 @@ class PhishingGUI:
         ttk.Button(input_row, text="Check both", command=self.check_url).pack(side="left")
         ttk.Button(input_row, text="Clear", command=self.clear).pack(side="left", padx=(5, 0))
 
-        # ---------- result + details side by side ----------
+        # result + details side by side
         middle = ttk.Frame(frame)
         middle.pack(fill="x", pady=(10, 0))
         middle.columnconfigure(0, weight=1)
@@ -114,7 +110,6 @@ class PhishingGUI:
         self.logistic_risk_bar = ttk.Progressbar(lr_frame, maximum=100, length=200, style="LR.Horizontal.TProgressbar")
         self.logistic_risk_bar.pack(anchor="w", fill="x")
 
-
         self.logistic_risk_lbl = ttk.Label(lr_frame, text="Estimated phishing probability: -")
         self.logistic_risk_lbl.pack(anchor="w", pady=(6, 0))
 
@@ -129,19 +124,19 @@ class PhishingGUI:
         self.ip_lbl = self.add_row(details_box, 4, "IP address:")
         self.kw_lbl = self.add_row(details_box, 5, "Keywords:")
 
-        # ---------- warning signs ----------
+        # warning signs
         warn_box = ttk.LabelFrame(frame, text="Warning signs (not used by the model)", padding=8)
         warn_box.pack(fill="x", pady=(10, 0))
         self.warn_lbl = ttk.Label(warn_box, text="-", wraplength=600, justify="left")
         self.warn_lbl.pack(anchor="w")
 
-        # ---------- history of checked urls ----------
+        # history of checked urls
         history_box = ttk.LabelFrame(frame, text="History", padding=8)
         history_box.pack(fill="both", expand=True, pady=(10, 0))
         self.history = tk.Listbox(history_box, height=5)
         self.history.pack(fill="both", expand=True)
 
-        # ---------- status bar ----------
+        # status bar
         self.status = ttk.Label(frame, text="Model loaded." if self.predictor else "Model not loaded.")
         self.status.pack(anchor="w", pady=(6, 0))
 
@@ -257,7 +252,6 @@ class PhishingGUI:
         self.risk_bar["value"] = 0
         self.logistic_risk_bar["value"] = 0
         self.status.config(text="Model loaded." if self.predictor else "Model not loaded.")
-
 
 if __name__ == "__main__":
     root = tk.Tk()

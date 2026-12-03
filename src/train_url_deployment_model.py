@@ -22,11 +22,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-
-# ============================================================
 # 1. PROJECT PATHS
-# ============================================================
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 DATASET_PATH = (
@@ -49,11 +45,7 @@ LOGISTIC_MODEL_PATH = (
 
 MODEL_PATH.parent.mkdir(exist_ok=True)
 
-
-# ============================================================
 # 2. URL-ONLY FEATURE LIST
-# ============================================================
-
 URL_FEATURES = [
     "URLLength",
     "DomainLength",
@@ -75,59 +67,19 @@ URL_FEATURES = [
 TARGET_COLUMN = "label"
 
 def main():
-    # ============================================================
     # 4. LOAD DATASET
-    # ============================================================
-
-    print(
-        "\n===== LOADING DATASET ====="
-    )
-
     df = pd.read_csv(
         DATASET_PATH
     )
 
-    print(
-        "Original rows:",
-        df.shape[0]
-    )
-
-    print(
-        "Original columns:",
-        df.shape[1]
-    )
-
-
-    # ============================================================
     # 5. CLEAN DATASET
-    # ============================================================
-
-    print(
-        "\n===== CLEANING DATASET ====="
-    )
-
     # Check only URL and label here; the numeric inputs are rebuilt from URL text below.
     df = clean_data(df[["URL", TARGET_COLUMN]])
 
-
-    # ============================================================
     # 6. REBUILD URL FEATURES
-    # ============================================================
-
-    print(
-        "\n===== EXTRACTING URL FEATURES ====="
-    )
-
-    print(
-        "This may take a little time..."
-    )
-
-
     feature_rows = []
 
-
     for url in df["URL"]:
-
         features = (
             extract_url_features(
                 url
@@ -138,77 +90,24 @@ def main():
             features
         )
 
-
     X = pd.DataFrame(
         feature_rows
     )
-
 
     y = (
         df[TARGET_COLUMN]
         .reset_index(drop=True)
     )
 
-
-    print(
-        "Feature extraction complete."
-    )
-
-    print(
-        "X shape:",
-        X.shape
-    )
-
-    print(
-        "y shape:",
-        y.shape
-    )
-
-    print(
-        "Feature count:",
-        X.shape[1]
-    )
-
-
-    # ============================================================
     # 7. VERIFY FEATURE ORDER
-    # ============================================================
-
-    print(
-        "\n===== VERIFYING FEATURES ====="
-    )
-
     if list(X.columns) != URL_FEATURES:
-
         raise ValueError(
             "Extracted URL feature order "
             "does not match URL_FEATURES."
         )
 
-
-    print(
-        "URL feature order verified."
-    )
-
-
-    # ============================================================
     # 8. TARGET DISTRIBUTION
-    # ============================================================
-
-    print(
-        "\n===== TARGET DISTRIBUTION ====="
-    )
-
-    print(
-        y.value_counts()
-        .sort_index()
-    )
-
-
-    # ============================================================
     # 9. TRAIN / TEST SPLIT
-    # ============================================================
-
     X_train, X_test, y_train, y_test = train_test_split(
         X,
         y,
@@ -217,71 +116,27 @@ def main():
         stratify=y,
     )
 
-
-    print(
-        "\n===== TRAIN / TEST SPLIT ====="
-    )
-
-    print(
-        "Training samples:",
-        X_train.shape[0]
-    )
-
-    print(
-        "Testing samples:",
-        X_test.shape[0]
-    )
-
-    print(
-        "Features:",
-        X_train.shape[1]
-    )
-
     check_numeric_data(X_train, X_test)
 
-
-    # ============================================================
     # 10. CREATE RANDOM FOREST
-    # ============================================================
-
     model = RandomForestClassifier(
         n_estimators=100,
         random_state=42,
         n_jobs=-1,
     )
 
-
-    # ============================================================
     # 11. TRAIN MODEL
-    # ============================================================
-
-    print(
-        "\n===== TRAINING URL-ONLY RANDOM FOREST ====="
-    )
-
     model.fit(
         X_train,
         y_train
     )
 
-    print(
-        "Training complete."
-    )
-
-
-    # ============================================================
     # 12. MAKE PREDICTIONS
-    # ============================================================
-
     y_pred = model.predict(
         X_test
     )
 
-
-    # ============================================================
     # 13. CALCULATE METRICS
-    # ============================================================
-
     accuracy = accuracy_score(
         y_test,
         y_pred
@@ -302,67 +157,26 @@ def main():
         y_pred
     )
 
+    print('\nURL Random Forest results:')
 
-    print(
-        "\n===== URL-ONLY MODEL RESULTS ====="
-    )
+    print(f'Accuracy:  {accuracy:.6f}')
 
-    print(
-        f"Accuracy:  {accuracy:.6f}"
-    )
+    print(f'Legitimate precision: {precision:.6f}')
 
-    print(
-        f"Precision: {precision:.6f}"
-    )
+    print(f'Legitimate recall:    {recall:.6f}')
 
-    print(
-        f"Recall:    {recall:.6f}"
-    )
+    print(f'Legitimate F1:  {f1:.6f}')
 
-    print(
-        f"F1 Score:  {f1:.6f}"
-    )
-
-
-    # ============================================================
     # 14. CONFUSION MATRIX
-    # ============================================================
-
     cm = confusion_matrix(
         y_test,
         y_pred
     )
 
-
-    print(
-        "\n===== CONFUSION MATRIX ====="
-    )
-
-    print(
-        cm
-    )
-
-
-    # ============================================================
     # 15. CLASSIFICATION REPORT
-    # ============================================================
+    print(classification_report(y_test, y_pred))
 
-    print(
-        "\n===== CLASSIFICATION REPORT ====="
-    )
-
-    print(
-        classification_report(
-            y_test,
-            y_pred
-        )
-    )
-
-
-    # ============================================================
     # 16. FEATURE IMPORTANCE
-    # ============================================================
-
     feature_importance = pd.DataFrame(
         {
             "Feature":
@@ -373,7 +187,6 @@ def main():
         }
     )
 
-
     feature_importance = (
         feature_importance
         .sort_values(
@@ -382,30 +195,13 @@ def main():
         )
     )
 
-
-    print(
-        "\n===== URL FEATURE IMPORTANCE ====="
-    )
-
-    print(
-        feature_importance
-    )
-
-
-    # ============================================================
     # 17. LABEL MAPPING
-    # ============================================================
-
     label_mapping = {
         0: "PHISHING",
         1: "LEGITIMATE",
     }
 
-
-    # ============================================================
     # 18. EVALUATION METADATA
-    # ============================================================
-
     evaluation_metrics = {
         "accuracy":
             float(accuracy),
@@ -423,13 +219,8 @@ def main():
             cm.tolist(),
     }
 
-
-    # ============================================================
     # 19. CREATE MODEL PACKAGE
-    # ============================================================
-
     model_package = {
-
         "model":
             model,
 
@@ -455,42 +246,18 @@ def main():
             len(URL_FEATURES),
     }
 
-
-    # ============================================================
     # 20. SAVE MODEL
-    # ============================================================
-
-    print(
-        "\n===== SAVING URL DEPLOYMENT MODEL ====="
-    )
-
     joblib.dump(
         model_package,
         MODEL_PATH
     )
 
+    print("Saved model:", MODEL_PATH)
 
-    print(
-        "Saved to:"
-    )
-
-    print(
-        MODEL_PATH
-    )
-
-
-    # ============================================================
     # 21. VERIFY SAVED MODEL
-    # ============================================================
-
-    print(
-        "\n===== VERIFYING SAVED MODEL ====="
-    )
-
     loaded_package = joblib.load(
         MODEL_PATH
     )
-
 
     loaded_model = (
         loaded_package["model"]
@@ -504,39 +271,7 @@ def main():
         loaded_package["label_mapping"]
     )
 
-
-    print(
-        "Loaded model:",
-        type(loaded_model).__name__
-    )
-
-    print(
-        "Model expects features:",
-        loaded_model.n_features_in_
-    )
-
-    print(
-        "Saved feature names:",
-        len(loaded_features)
-    )
-
-    print(
-        "Deployment type:",
-        loaded_package[
-            "deployment_type"
-        ]
-    )
-
-    print(
-        "Label mapping:",
-        loaded_labels
-    )
-
-
-    # ============================================================
     # 22. SAFETY CHECKS
-    # ============================================================
-
     assert (
         loaded_model.n_features_in_
         == 15
@@ -562,79 +297,8 @@ def main():
         == "LEGITIMATE"
     )
 
-
-    print(
-        "\nURL deployment model "
-        "verified successfully."
-    )
-
-
-    # ============================================================
     # 23. FINAL SUMMARY
-    # ============================================================
-
-    print(
-        "\n===== URL DEPLOYMENT MODEL SUMMARY ====="
-    )
-
-    print(
-        "Model:",
-        type(model).__name__
-    )
-
-    print(
-        "Trees:",
-        model.n_estimators
-    )
-
-    print(
-        "Deployment type:",
-        "URL_ONLY"
-    )
-
-    print(
-        "Features:",
-        len(URL_FEATURES)
-    )
-
-    print(
-        "Training samples:",
-        X_train.shape[0]
-    )
-
-    print(
-        "Testing samples:",
-        X_test.shape[0]
-    )
-
-    print(
-        "Label 0:",
-        label_mapping[0]
-    )
-
-    print(
-        "Label 1:",
-        label_mapping[1]
-    )
-
-    print(
-        f"Accuracy: {accuracy:.6f}"
-    )
-
-    print(
-        f"F1 Score: {f1:.6f}"
-    )
-
-    print(
-        "\nURL-only deployment model "
-        "is ready for testing."
-    )
-
-
-    # ============================================================
     # 24. CREATE LOGISTIC REGRESSION
-    # ============================================================
-
     logistic_model = Pipeline([
         ("scaler", StandardScaler()),
         ("classifier", LogisticRegression(
@@ -644,15 +308,7 @@ def main():
         )),
     ])
 
-
-    # ============================================================
     # 25. TRAIN LOGISTIC REGRESSION
-    # ============================================================
-
-    print(
-        "\n===== TRAINING URL LOGISTIC REGRESSION ====="
-    )
-
     # Stop instead of saving LR if the optimizer fails to converge.
     with warnings.catch_warnings():
         warnings.simplefilter("error", ConvergenceWarning)
@@ -661,15 +317,7 @@ def main():
             y_train,
         )
 
-    print(
-        "Training complete."
-    )
-
-
-    # ============================================================
     # 26. EVALUATE LOGISTIC REGRESSION
-    # ============================================================
-
     logistic_predictions = logistic_model.predict(X_test)
     phishing_column = list(logistic_model.classes_).index(0)
     logistic_probabilities = logistic_model.predict_proba(X_test)[:, phishing_column]
@@ -703,36 +351,20 @@ def main():
         logistic_probabilities,
     )
 
-    print(
-        "\n===== URL LOGISTIC REGRESSION RESULTS ====="
-    )
-    print(f"Accuracy:           {logistic_accuracy:.6f}")
-    print(f"Phishing Precision: {logistic_precision:.6f}")
-    print(f"Phishing Recall:    {logistic_recall:.6f}")
-    print(f"Phishing F1 Score:  {logistic_f1:.6f}")
-    print(f"ROC-AUC:            {logistic_auc:.6f}")
+    print('\nURL Logistic Regression results:')
+    print(f'Accuracy:           {logistic_accuracy:.6f}')
+    print(f'Phishing Precision: {logistic_precision:.6f}')
+    print(f'Phishing Recall:    {logistic_recall:.6f}')
+    print(f'Phishing F1 Score:  {logistic_f1:.6f}')
+    print(f'ROC-AUC:            {logistic_auc:.6f}')
 
-
-    # ============================================================
     # 27. SAVE LOGISTIC REGRESSION FOR THE GUI
-    # ============================================================
-
-
     joblib.dump(
         logistic_model,
         LOGISTIC_MODEL_PATH,
     )
 
-    print(
-        "Saved to:"
-    )
-    print(
-        LOGISTIC_MODEL_PATH
-    )
-    print(
-        "\nBoth URL-only models are ready for the GUI."
-    )
-
+    print("Saved model:", LOGISTIC_MODEL_PATH)
 
 if __name__ == "__main__":
     main()
